@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内製開発Summit 2026 ── エッセンス</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a1a;--card:#12122a;--accent:#6366f1;--accent2:#818cf8;--accent3:#a78bfa;--green:#34d399;--amber:#fbbf24;--red:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:rgba(99,102,241,.2)}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh;width:100vw}
+.deck{height:100vh;width:100vw;position:relative}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease;transform:translateX(40px)}
+.slide.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.slide.prev{opacity:0;transform:translateX(-40px)}
+h1{font-size:clamp(2rem,4vw,3.5rem);font-weight:900;line-height:1.3;text-align:center;background:linear-gradient(135deg,#fff 0%,var(--accent2) 50%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+h2{font-size:clamp(1.5rem,3vw,2.5rem);font-weight:700;line-height:1.4;margin-bottom:24px;color:#fff}
+h3{font-size:clamp(1.1rem,2vw,1.6rem);font-weight:500;color:var(--accent2);margin-bottom:16px}
+p,.desc{font-size:clamp(.95rem,1.5vw,1.25rem);line-height:1.8;color:var(--muted);max-width:900px;text-align:center}
+.highlight{color:var(--accent2);font-weight:700}
+.tag{display:inline-block;padding:4px 16px;border-radius:99px;font-size:.8rem;font-weight:500;margin:4px}
+.tag-red{background:rgba(248,113,113,.15);color:var(--red)}
+.tag-green{background:rgba(52,211,153,.15);color:var(--green)}
+.tag-amber{background:rgba(251,191,36,.15);color:var(--amber)}
+.tag-blue{background:rgba(99,102,241,.15);color:var(--accent2)}
+.cards{display:grid;gap:24px;width:100%;max-width:1100px}
+.cards-3{grid-template-columns:repeat(3,1fr)}
+.cards-2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;text-align:left}
+.card h3{margin-bottom:8px;font-size:1.1rem}
+.card p{text-align:left;font-size:.95rem;line-height:1.7;color:var(--muted)}
+.card-icon{font-size:2rem;margin-bottom:12px}
+.card-accent{border-left:3px solid var(--accent)}
+.card-green{border-left:3px solid var(--green)}
+.card-amber{border-left:3px solid var(--amber)}
+.card-red{border-left:3px solid var(--red)}
+.list{text-align:left;max-width:900px;width:100%}
+.list-item{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px;padding:16px 20px;background:var(--card);border-radius:12px;border:1px solid var(--border)}
+.list-num{font-size:1.5rem;font-weight:900;color:var(--accent2);min-width:36px}
+.list-text{font-size:1.05rem;line-height:1.7;color:var(--text)}
+.list-text span{color:var(--muted);font-size:.9rem;display:block;margin-top:4px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;max-width:1000px;width:100%}
+.vs-divider{font-size:1.5rem;font-weight:900;color:var(--accent);writing-mode:vertical-lr}
+.vs-box{padding:28px;border-radius:16px;text-align:left}
+.vs-box.old{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2)}
+.vs-box.new{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2)}
+.vs-box h3{font-size:1.2rem}
+.quote{font-size:clamp(1.2rem,2.5vw,1.8rem);font-weight:500;line-height:1.6;text-align:center;max-width:800px;color:#fff;font-style:italic;position:relative;padding:0 40px}
+.quote::before,.quote::after{content:'"';font-size:4rem;color:var(--accent);position:absolute;line-height:1}
+.quote::before{top:-20px;left:0}
+.quote::after{bottom:-40px;right:0}
+.quote-author{margin-top:24px;font-size:.95rem;color:var(--muted);font-style:normal}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.flow-step{padding:12px 20px;background:var(--card);border:1px solid var(--border);border-radius:12px;font-size:.95rem;font-weight:500;text-align:center}
+.flow-arrow{font-size:1.2rem;color:var(--accent2)}
+.stats{display:flex;gap:48px;justify-content:center;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-val{font-size:clamp(2rem,4vw,3.5rem);font-weight:900;color:var(--accent2)}
+.stat-label{font-size:.9rem;color:var(--muted);margin-top:4px}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--accent);transition:width .3s ease;z-index:100}
+.nav{position:fixed;bottom:24px;right:32px;display:flex;gap:8px;z-index:100}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1.1rem;cursor:pointer;transition:all .2s}
+.nav button:hover{background:var(--accent);border-color:var(--accent)}
+.page-num{position:fixed;bottom:32px;left:32px;font-size:.85rem;color:var(--muted);z-index:100}
+.source{font-size:.75rem;color:var(--muted);margin-top:16px;text-align:center}
+@media(max-width:768px){
+  .slide{padding:32px 24px}
+  .cards-3{grid-template-columns:1fr}
+  .cards-2{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr;gap:12px}
+  .vs-divider{writing-mode:horizontal-tb}
+  .stats{gap:24px}
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress"></div>
+<div class="page-num" id="pageNum"></div>
+<div class="nav">
+  <button onclick="prev()" aria-label="前へ">←</button>
+  <button onclick="next()" aria-label="次へ">→</button>
+</div>
+<div class="deck" id="deck">
+<div class="slide active">
+  <h3>内製開発Summit 2026 から読み解く</h3>
+  <h1>AI時代の内製開発<br>ここだけは押さえたい<br>エッセンス</h1>
+  <p style="margin-top:24px">25社の登壇から厳選した「今知るべきこと」を<br>非エンジニアの方にもわかるように解説します</p>
+  <p style="margin-top:32px;font-size:.85rem;color:var(--muted)">→ キーを押すか、右下のボタンで次へ</p>
+</div>
+<div class="slide">
+  <h2>📋 今日お伝えすること</h2>
+  <div class="list">
+    <div class="list-item"><div class="list-num">1</div><div class="list-text">そもそも「内製開発」とは？<span>なぜ今これほど注目されているのか</span></div></div>
+    <div class="list-item"><div class="list-num">2</div><div class="list-text">180社の実データが示す「成功の3法則」<span>Google Cloudが4年間の支援で見つけた共通点</span></div></div>
+    <div class="list-item"><div class="list-num">3</div><div class="list-text">AI時代に何が変わるのか<span>生成AIがコードを書く時代、人間の価値はどこに？</span></div></div>
+    <div class="list-item"><div class="list-num">4</div><div class="list-text">先進企業のリアルな実践例<span>中外製薬・MUFG・ENEOSの挑戦</span></div></div>
+    <div class="list-item"><div class="list-num">5</div><div class="list-text">明日から何をすべきか<span>3つの具体的アクション</span></div></div>
+  </div>
+</div>
+<div class="slide"><h3>第1章</h3><h2>そもそも「内製開発」とは？</h2><p>まずは基本から整理します</p></div>
+<div class="slide">
+  <h2>🔄 これまでの開発 vs 内製開発</h2>
+  <div class="vs">
+    <div class="vs-box old"><h3 style="color:var(--red)">❌ これまで（外注中心）</h3><p>やりたいことを<strong>外部のIT会社に依頼</strong>して作ってもらう</p><p style="margin-top:12px">• 仕様書を書いて渡す<br>• 完成まで数ヶ月〜数年<br>• 修正のたびに追加費用<br>• 自社にノウハウが残らない</p></div>
+    <div class="vs-divider">VS</div>
+    <div class="vs-box new"><h3 style="color:var(--green)">✅ 内製開発</h3><p>自社のチームが<strong>自分たちでソフトウェアを作る</strong></p><p style="margin-top:12px">• 思いついたらすぐ作れる<br>• 小さく試して改善できる<br>• ノウハウが社内に蓄積<br>• ビジネスの理解が深い</p></div>
+  </div>
+</div>
+<div class="slide">
+  <h2>⏱ なぜ今「内製」が注目されているのか</h2>
+  <div class="cards cards-3">
+    <div class="card card-accent"><div class="card-icon">🚀</div><h3>ビジネス速度の限界</h3><p>外注では要望から完成まで半年以上。競合は毎週のように改善している</p></div>
+    <div class="card card-green"><div class="card-icon">🤖</div><h3>AIの民主化</h3><p>生成AIがコードを書ける時代に。プログラミングの敷居が劇的に下がった</p></div>
+    <div class="card card-amber"><div class="card-icon">💡</div><h3>事業と技術の融合</h3><p>「ITはコスト」から「ITは競争力の源泉」へ。事業を知る人が作るのが最強</p></div>
+  </div>
+  <p class="source">出典: 内製開発Summit 2026 各セッションの共通テーマより</p>
+</div>
+<div class="slide">
+  <h2>📊 数字で見る内製化のインパクト</h2>
+  <div class="stats">
+    <div class="stat"><div class="stat-val">180+社</div><div class="stat-label">Google Cloud TAPが<br>支援した企業数</div></div>
+    <div class="stat"><div class="stat-val">7,600人</div><div class="stat-label">中外製薬のAIアシスタント<br>全社展開人数</div></div>
+    <div class="stat"><div class="stat-val">152個</div><div class="stat-label">ファストドクターが<br>内製したアプリ数</div></div>
+    <div class="stat"><div class="stat-val">2名→30名</div><div class="stat-label">中外製薬の<br>内製チーム拡大</div></div>
+  </div>
+</div>
+<div class="slide"><h3>第2章</h3><h2>180社が直面した「3つの壁」</h2><p>Google Cloud が4年間で180社以上を支援した結果、<br>企業が内製化で<span class="highlight">必ずぶつかる共通の壁</span>が見えてきました</p><p class="source">出典: Google Cloud TAP（Tech Acceleration Program）実績より</p></div>
+<div class="slide">
+  <h2>🧱 内製化を阻む3つの壁</h2>
+  <div class="cards cards-3">
+    <div class="card card-red"><div class="card-icon">⚙️</div><h3>1. 技術の壁</h3><p>古いシステムが複雑で手をつけられない。新しい技術を試す余裕がない</p></div>
+    <div class="card card-amber"><div class="card-icon">🏢</div><h3>2. 組織の壁</h3><p>部門ごとにバラバラ。失敗を許さない文化。「前例がない」で止まる</p></div>
+    <div class="card card-accent"><div class="card-icon">👤</div><h3>3. 人材の壁</h3><p>優秀なエンジニアが採れない。既存メンバーの新技術への適応が追いつかない</p></div>
+  </div>
+</div>
+<div class="slide"><h3>第3章</h3><h2>壁を越えた企業に共通する<br>「成功の3法則」</h2><p>技術だけでは壁は越えられない。<br>成功企業には<span class="highlight">3つの共通点</span>がありました</p></div>
+<div class="slide">
+  <h2>🎯 成功法則 ① カルチャー（文化）</h2>
+  <div class="vs">
+    <div class="vs-box old"><h3 style="color:var(--red)">失敗する組織</h3><p>「失敗 = 悪いこと」<br>• 犯人探しをする<br>• 誰もチャレンジしなくなる<br>• 問題を隠すようになる</p></div>
+    <div class="vs-divider">VS</div>
+    <div class="vs-box new"><h3 style="color:var(--green)">成功する組織</h3><p>「失敗 = 学びの機会」<br>• 「なぜ起きたか」を話し合う<br>• 仕組みで再発を防ぐ<br>• 小さく早く失敗して軌道修正</p></div>
+  </div>
+  <p class="source" style="margin-top:20px">事例: 日本テレビ ── 若手を抜擢し、社内勉強会に150名が集まるカルチャーに</p>
+</div>
+<div class="slide">
+  <h2>🛤 成功法則 ② プラットフォーム</h2>
+  <h3>開発者が「本業」だけに集中できる仕組みを作る</h3>
+  <div class="cards cards-2" style="max-width:900px">
+    <div class="card card-accent"><div class="card-icon">🛣</div><h3>Golden Path（舗装された道）</h3><p>迷わず安全に開発できる標準環境。「どのツールを使えばいい？」「設定はどうする？」で悩まない</p></div>
+    <div class="card card-green"><div class="card-icon">🛡</div><h3>ガードレール</h3><p>スピードを落とさず、安全性を自動で担保。ルール違反を仕組みで防ぐ</p></div>
+  </div>
+  <p style="margin-top:24px;font-size:1.05rem"><span class="highlight">たとえるなら</span>：料理人がレシピ開発に集中できるように、<br>食材の仕入れ・調理器具のメンテ・衛生管理を自動化するイメージ</p>
+</div>
+<div class="slide">
+  <h2>🤖 成功法則 ③ AIスキル</h2>
+  <h3>「優秀なエンジニア」の定義が変わった</h3>
+  <div class="vs">
+    <div class="vs-box old"><h3 style="color:var(--red)">Before</h3><p style="font-size:1.3rem;font-weight:700;color:var(--text)">自らコードを書く人</p><p>いかに早く・正確にコードを打てるか</p></div>
+    <div class="vs-divider">→</div>
+    <div class="vs-box new"><h3 style="color:var(--green)">After（AIネイティブ時代）</h3><p style="font-size:1.3rem;font-weight:700;color:var(--text)">AIを的確に使いこなす人</p><p>AIに正しい文脈を与え、出力を評価・判断できるか</p></div>
+  </div>
+  <p class="source">事例: 損保ジャパン ── Gemini Code Assistでコーディング時間を劇的短縮</p>
+</div>
+<div class="slide">
+  <h2>🔑 成功の3法則 ── まとめ</h2>
+  <div class="flow" style="margin-bottom:32px">
+    <div class="flow-step" style="background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3)">❤️ カルチャー<br><small>失敗から学ぶ文化</small></div>
+    <div class="flow-arrow">＋</div>
+    <div class="flow-step" style="background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.3)">🛤 プラットフォーム<br><small>集中できる環境</small></div>
+    <div class="flow-arrow">＋</div>
+    <div class="flow-step" style="background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3)">🤖 AIスキル<br><small>AIを使いこなす力</small></div>
+    <div class="flow-arrow">＝</div>
+    <div class="flow-step" style="background:rgba(99,102,241,.15);border-color:var(--accent);font-weight:700;font-size:1.1rem">🚀 自走する組織</div>
+  </div>
+  <p class="quote">この3つが揃って初めて<br>組織は「自走」を始めます</p>
+  <p class="quote-author">── Google Cloud TAP 4年間の知見</p>
+</div>
+<div class="slide"><h3>第4章</h3><h2>AIが開発の「主役」になる時代、<br>人間の価値はどこにあるのか？</h2><p>ここからが<span class="highlight">2025年以降</span>の新しい話です</p></div>
+<div class="slide">
+  <h2>⚡ AIが開発現場に起こした「残酷な現実」</h2>
+  <h3>DORA 2025レポート（Google調査）が明らかにしたこと</h3>
+  <div class="cards cards-2" style="max-width:900px">
+    <div class="card card-green"><div class="card-icon">📈</div><h3>✅ スピードは上がった</h3><p>AIを使うとコードを書く速度が上がる。プロトタイプ（試作品）は爆速で作れるようになった</p></div>
+    <div class="card card-red"><div class="card-icon">📉</div><h3>❌ 安定性は下がった</h3><p>しかし、手戻り（やり直し）が増加。本番環境での不具合が増える傾向がある</p></div>
+  </div>
+  <p style="margin-top:24px;font-size:1.1rem">AIは <span class="highlight">「増幅器」</span> ── 良い使い方も悪い使い方も増幅する</p>
+  <p class="source">出典: DORA State of DevOps Report 2025</p>
+</div>
+<div class="slide">
+  <h2>🏔 「0→1」と「1→100」の巨大な壁</h2>
+  <div class="cards cards-2" style="max-width:900px">
+    <div class="card card-green"><h3 style="color:var(--green)">0→1（試作品を作る）</h3><p style="font-size:1.1rem;font-weight:700;color:var(--text)">→ AIの得意領域</p><p>「とりあえず動くもの」を作るハードルはほぼゼロに近づいている</p><p style="margin-top:8px"><span class="tag tag-green">数時間で完成</span></p></div>
+    <div class="card card-red"><h3 style="color:var(--red)">1→100（本番品質にする）</h3><p style="font-size:1.1rem;font-weight:700;color:var(--text)">→ 人間が不可欠</p><p>セキュリティ、大量アクセス対応、法令順守…「責任を持てるサービス」にする難易度は変わらない</p><p style="margin-top:8px"><span class="tag tag-red">依然として高難度</span></p></div>
+  </div>
+  <p style="margin-top:20px"><strong>たとえるなら</strong>：AIは「下書き」を一瞬で書ける。でも「出版に耐える原稿」にするにはプロの編集者（＝エンジニア）のチェックが必要</p>
+</div>
+<div class="slide">
+  <h2>👤 AIにはできない「3つの聖域」</h2>
+  <h3>技術が変わっても、人間にしかできないこと</h3>
+  <div class="cards cards-3">
+    <div class="card card-accent"><div class="card-icon">🎯</div><h3>目的の定義と発見</h3><p>「そもそも何を解決すべきか？」という根本的な問いを設定する力</p></div>
+    <div class="card card-green"><div class="card-icon">⚖️</div><h3>価値と倫理の判断</h3><p>技術的に「できる」ことと「やるべき」かは別。その判断は人間の責任</p></div>
+    <div class="card card-amber"><div class="card-icon">🤝</div><h3>曖昧さの調整</h3><p>関係者の意見が食い違うとき、文脈や感情を理解して合意を形成する</p></div>
+  </div>
+  <p style="margin-top:20px;font-size:1.1rem">自動化が進むほど、<span class="highlight">最終責任を負う人間の重み</span>が増す</p>
+</div>
+<div class="slide">
+  <p class="quote">内製開発の本質とは、<br>コードを書くことではなく<br>「自社の意志と責任を<br>ソフトウェアとして実装する」こと</p>
+  <p class="quote-author">── Google Cloud 長谷部光治氏</p>
+  <p style="margin-top:32px;font-size:1rem;color:var(--muted)">これは増田亨氏も同様の主張：<br>「事業戦略の実行手段としてのソフトウェア開発」</p>
+</div>
+<div class="slide"><h3>第5章</h3><h2>AWSが提唱する<br>「AI駆動開発」の新しい型</h2><p>AI-DLC（AI-Driven Development Lifecycle）</p></div>
+<div class="slide">
+  <h2>⚠️ AIの使い方、2つの落とし穴</h2>
+  <div class="cards cards-2" style="max-width:900px">
+    <div class="card card-red"><h3 style="color:var(--red)">落とし穴①：AIに丸投げ</h3><p>「AIが全部やってくれるでしょ」<br>→ 単純なもの以外は動かない<br>→ 不具合の原因がわからない<br>→ 信頼性がない</p><p style="margin-top:8px"><span class="tag tag-red">AI-Managed</span></p></div>
+    <div class="card card-amber"><h3 style="color:var(--amber)">落とし穴②：AIを補助だけに</h3><p>「コードの一部だけAIに任せよう」<br>→ 人間が依然として重労働<br>→ AIの可能性を引き出せない<br>→ 会議時間で節約分を浪費</p><p style="margin-top:8px"><span class="tag tag-amber">AI-Assisted</span></p></div>
+  </div>
+  <p style="margin-top:20px">→ どちらでもない<span class="highlight">「第3の道」</span>が必要</p>
+</div>
+<div class="slide">
+  <h2>🔄 AI-DLC：AIと人間の最適な分担</h2>
+  <h3>プラン → レビュー → 実行 → レビュー のサイクル</h3>
+  <div class="flow" style="margin:24px 0">
+    <div class="flow-step">🤖 AIが計画を作成</div><div class="flow-arrow">→</div>
+    <div class="flow-step">👤 人がレビュー</div><div class="flow-arrow">→</div>
+    <div class="flow-step">🤖 AIが修正・実行</div><div class="flow-arrow">→</div>
+    <div class="flow-step">👤 人が結果を確認</div>
+  </div>
+  <div class="cards cards-2" style="max-width:800px;margin-top:16px">
+    <div class="card card-accent"><h3>🤖 AIの役割</h3><p>計画の作成、コード生成、テスト作成、ドキュメント整備など<strong>実作業</strong></p></div>
+    <div class="card card-green"><h3>👤 人間の役割</h3><p>方向性の決定、品質チェック、ビジネス判断、最終承認など<strong>意思決定</strong></p></div>
+  </div>
+  <p class="source">出典: AWS AI-DLC（AI-Driven Development Lifecycle）</p>
+</div>
+<div class="slide"><h3>第6章</h3><h2>先進企業のリアルな実践例</h2><p>大企業がどうやって内製化を始め、成功させたのか</p></div>
+<div class="slide">
+  <h2>💊 中外製薬：2名から始めた内製開発</h2>
+  <div class="flow" style="margin-bottom:24px">
+    <div class="flow-step">👨‍💻👨‍💻<br>2名でスタート<br><small>2020年</small></div><div class="flow-arrow">→</div>
+    <div class="flow-step">📱<br>第一号アプリ<br><small>3ヶ月で完成</small></div><div class="flow-arrow">→</div>
+    <div class="flow-step">📢<br>情報発信で<br>仲間を増やす<br><small>YouTube 130本</small></div><div class="flow-arrow">→</div>
+    <div class="flow-step">👥<br>約30名に拡大<br><small>取組3倍に</small></div><div class="flow-arrow">→</div>
+    <div class="flow-step">🤖<br>全社AIアシスタント<br><small>7,600名に展開</small></div>
+  </div>
+  <div class="card card-accent" style="max-width:800px"><h3>⭐ 5つの成功要因</h3><p>① 小さく始めて実績を積む ── ② 情報発信で仲間を増やす ── ③ 現代的な開発環境 ── ④ ビジネス部門との共創 ── ⑤ 経営陣のコミット</p></div>
+</div>
+<div class="slide">
+  <h2>🏦 三菱UFJ：AIコーディングの最前線</h2>
+  <h3>エンタープライズ（大企業）特有の制約の中でのAI活用</h3>
+  <div class="cards cards-2" style="max-width:900px">
+    <div class="card card-amber"><h3>😰 大企業の現実</h3><p>• 数十万〜数百万行のコード<br>• 数百人の開発者<br>• Excel方眼紙の設計書<br>• インターネット非接続環境</p></div>
+    <div class="card card-green"><h3>💡 AIでの突破口</h3><p>• Excel設計書 → AIが直接読み取りコード生成<br>• Figmaデザイン → Reactアプリ自動生成<br>• 「Agent Skills」で業界知識をAIに装備</p></div>
+  </div>
+  <p style="margin-top:20px"><strong>育成の工夫</strong>：まずAIを「先生役」として使い（読み取り専用）、<br>設計力がついてから生成モードを解禁</p>
+</div>
+<div class="slide">
+  <h2>⛽ ENEOS：「勝手に始めた」内製開発</h2>
+  <div class="card card-accent" style="max-width:800px;margin-bottom:24px"><h3>原田耕佑氏（化学R&D出身・1991年生）</h3><p>2016年に新卒入社。2020年頃から<strong>「勝手に」</strong>内製開発を始めた。<br>現在はAIイノベーション部 デジタル事業開発グループマネージャー</p></div>
+  <h3>ENEOSが問いかける3つの問い</h3>
+  <div class="cards cards-3">
+    <div class="card card-accent"><h3>Q1. Why</h3><p>なぜ今、事業会社に内製が必要なのか？</p></div>
+    <div class="card card-green"><h3>Q2. How</h3><p>AI時代に内製はどう変わるのか？</p></div>
+    <div class="card card-amber"><h3>Q3. What</h3><p>明日から何をすればいいか？</p></div>
+  </div>
+</div>
+<div class="slide">
+  <h2>🧭 増田亨氏：投資すべきは「中核」だけ</h2>
+  <h3>すべてを内製する必要はない。戦略的に選ぶ</h3>
+  <div class="cards cards-3">
+    <div class="card card-accent"><h3>🏆 中核の業務領域</h3><p>自社独自 × 高複雑性<br>→ <strong>内製開発に集中投資</strong><br>これが競争力の源泉</p></div>
+    <div class="card" style="border-left:3px solid var(--muted)"><h3>📦 一般の業務領域</h3><p>他社と同じ × 低複雑性<br>→ <strong>既製品を購入/模倣</strong><br>ここに投資するのは無駄</p></div>
+    <div class="card card-green"><h3>🔧 補完的な業務領域</h3><p>自社独自 × 低複雑性<br>→ <strong>簡易ツールで対応</strong><br>ローコードで十分</p></div>
+  </div>
+  <p style="margin-top:20px">「全部内製」ではなく、<span class="highlight">自社の独自性が出る領域に絞って内製</span>する</p>
+</div>
+<div class="slide"><h3>第7章</h3><h2>明日から何をすべきか</h2><p>全セッションに共通する、すぐ始められる3つのアクション</p></div>
+<div class="slide">
+  <h2>✅ 今日から持ち帰る3つのアクション</h2>
+  <div class="list">
+    <div class="list-item"><div class="list-num" style="color:var(--accent2)">1</div><div class="list-text"><strong>データの棚卸しをする</strong><span>AIの「燃料」は自社のデータ。散在する社内データ・ドキュメント・暗黙知を整理し「AIが読める形」にする</span></div></div>
+    <div class="list-item"><div class="list-num" style="color:var(--green)">2</div><div class="list-text"><strong>「禁止」ではなく「ガードレール」を作る</strong><span>AI利用を一律禁止するのではなく、「どう安全に使うか」のルールと検証プロセスを整備する</span></div></div>
+    <div class="list-item"><div class="list-num" style="color:var(--amber)">3</div><div class="list-text"><strong>全員でAIを触り「失敗を共有する場」を作る</strong><span>エンジニアだけでなく、事業部門のメンバー全員にAIツールを配布。「うまくいかなかった話」をカジュアルに共有する文化を作る</span></div></div>
+  </div>
+</div>
+<div class="slide">
+  <h2>💎 サミット全体から見えた5つのキーメッセージ</h2>
+  <div class="list">
+    <div class="list-item"><div class="list-num">1</div><div class="list-text"><strong>内製開発 ≠ コードを書くこと</strong><span>自社の「意志」と「責任」をソフトウェアとして実装すること</span></div></div>
+    <div class="list-item"><div class="list-num">2</div><div class="list-text"><strong>小さく始めて、実績で証明する</strong><span>2名から始めた中外製薬、「勝手に」始めたENEOS。最初から大きく始める必要はない</span></div></div>
+    <div class="list-item"><div class="list-num">3</div><div class="list-text"><strong>AIツール導入だけでは不十分</strong><span>方法論（AI-DLC）、文化（カルチャー）、環境（プラットフォーム）の三位一体が必要</span></div></div>
+    <div class="list-item"><div class="list-num">4</div><div class="list-text"><strong>品質は後回しにできない</strong><span>SUBARUの品質支援、損保ジャパンのテスト自動化。作ってからでは遅い</span></div></div>
+    <div class="list-item"><div class="list-num">5</div><div class="list-text"><strong>最大の壁は「技術」ではなく「組織・文化」</strong><span>制度改革（マルイ）、カルチャー変革（日テレ）──人と組織が変わらなければ技術は活きない</span></div></div>
+  </div>
+</div>
+<div class="slide">
+  <p class="quote" style="font-style:normal">AIの進化は脅威ではありません。<br>皆様を「本来やるべき<br>根源的な仕事」へ<br>解放してくれる希望です。</p>
+  <p class="quote-author">── Google Cloud 長谷部光治氏</p>
+  <p style="margin-top:40px;font-size:.85rem;color:var(--muted)">内製開発Summit 2026 ── 全25社の登壇より抽出<br>作成日: 2026年3月16日</p>
+</div>
+</div>
+<script>
+const slides=document.querySelectorAll('.slide');let cur=0;const total=slides.length;const progress=document.getElementById('progress');const pageNum=document.getElementById('pageNum');function show(n){slides.forEach((s,i)=>{s.classList.remove('active','prev');if(i===n)s.classList.add('active');else if(i<n)s.classList.add('prev')});progress.style.width=((n+1)/total*100)+'%';pageNum.textContent=`${n+1} / ${total}`}function next(){if(cur<total-1){cur++;show(cur)}}function prev(){if(cur>0){cur--;show(cur)}}document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}});let tx=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX});document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(d<-50)next();else if(d>50)prev()});show(0);
+</script>
+</body>
+</html>
